@@ -1,3 +1,4 @@
+import 'package:dev_mobile_courses/widgets/menuDrawer.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:dev_mobile_courses/widgets/bottomNav.dart';
 void main() {
@@ -31,6 +32,7 @@ class PageAccueilState extends State<PageAccueil> {
       title: "App",
       home: Scaffold(
         bottomNavigationBar: BottomNav(indexSelection: 0,),
+        drawer: MenuDrawer(),
         appBar: AppBar(
           backgroundColor: Colors.red,
           centerTitle: true,

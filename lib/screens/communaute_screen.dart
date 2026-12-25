@@ -1,3 +1,4 @@
+import 'package:dev_mobile_courses/widgets/menuDrawer.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:dev_mobile_courses/widgets/bottomNav.dart';
 import 'package:dev_mobile_courses/models/personne.dart';
@@ -142,6 +143,7 @@ class PageCommunauteState extends State<PageCommunaute> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      drawer: MenuDrawer(),
       bottomNavigationBar: BottomNav(indexSelection: 1),
       appBar: AppBar(
         backgroundColor: Colors.red,
