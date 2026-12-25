@@ -1,21 +1,29 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:dev_mobile_courses/main.dart';
+import 'package:dev_mobile_courses/screens/communaute_screen.dart';
 
 class BottomNav extends StatefulWidget {
-  const BottomNav({super.key});
+  int indexSelection;
+
+  BottomNav({super.key, required this.indexSelection});
 
   BottomNavState createState() => BottomNavState();
 }
 
 class BottomNavState extends State<BottomNav> {
-  int _indexSelection = 0;
-
   void getSelectItem() {
-    switch (_indexSelection) {
+    switch (widget.indexSelection) {
       case 0:
-        print("Accueil");
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => PageAccueil()),
+        );
         break;
       case 1:
-        print("Communauté");
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => PageCommunaute()),
+        );
         break;
       default:
         break;
@@ -32,10 +40,10 @@ class BottomNavState extends State<BottomNav> {
         BottomNavigationBarItem(icon: Icon(Icons.home), label: "Accueil"),
         BottomNavigationBarItem(icon: Icon(Icons.person), label: "Communauté"),
       ],
-      currentIndex: _indexSelection,
+      currentIndex: widget.indexSelection,
       onTap: (newIndex) {
         setState(() {
-          _indexSelection = newIndex;
+          widget.indexSelection = newIndex;
           getSelectItem();
         });
       },

@@ -30,7 +30,7 @@ class PageAccueilState extends State<PageAccueil> {
       debugShowCheckedModeBanner: false,
       title: "App",
       home: Scaffold(
-        bottomNavigationBar: BottomNav(),
+        bottomNavigationBar: BottomNav(indexSelection: 0,),
         appBar: AppBar(
           backgroundColor: Colors.red,
           centerTitle: true,
