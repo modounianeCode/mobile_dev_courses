@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-
+import 'package:dev_mobile_courses/widgets/bottomNav.dart';
 void main() {
   runApp(PageAccueil());
 }
@@ -30,6 +30,7 @@ class PageAccueilState extends State<PageAccueil> {
       debugShowCheckedModeBanner: false,
       title: "App",
       home: Scaffold(
+        bottomNavigationBar: BottomNav(indexSelection: 0,),
         appBar: AppBar(
           backgroundColor: Colors.red,
           centerTitle: true,
