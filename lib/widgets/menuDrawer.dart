@@ -3,9 +3,15 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:dev_mobile_courses/main.dart';
 import 'package:dev_mobile_courses/screens/communaute_screen.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class MenuDrawer extends StatelessWidget {
   MenuDrawer({Key? key});
+
+  appeler() async {
+    var numeroServiceClient = "+221 70 420 15 35";
+    launch("tel:" + numeroServiceClient);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +47,13 @@ class MenuDrawer extends StatelessWidget {
                 context,
                 MaterialPageRoute(builder: (context) => PageCommunaute()),
               );
+            },
+          ),
+          ListTile(
+            title: Text("Service Client"),
+            leading: Icon(Icons.call),
+            onTap: () {
+              appeler();
             },
           ),
           ListTile(
