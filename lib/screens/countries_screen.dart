@@ -2,7 +2,6 @@ import 'package:dev_mobile_courses/models/country.dart';
 import 'package:dev_mobile_courses/widgets/menuDrawer.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:dev_mobile_courses/screens/countries_screen.dart';
 import 'package:dev_mobile_courses/widgets/alertMessage.dart';
 import 'package:dev_mobile_courses/services/backend_service.dart';
 import 'package:dev_mobile_courses/widgets/bottomNav.dart';

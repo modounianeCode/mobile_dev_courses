@@ -1,5 +1,5 @@
 import 'dart:io';
-
+import 'package:dev_mobile_courses/screens/profil_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:dev_mobile_courses/main.dart';
 import 'package:dev_mobile_courses/screens/communaute_screen.dart';
@@ -54,6 +54,16 @@ class MenuDrawer extends StatelessWidget {
             leading: Icon(Icons.call),
             onTap: () {
               appeler();
+            },
+          ),
+          ListTile(
+            title: Text("Profil"),
+            leading: Icon(Icons.manage_accounts),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => ProfilScreen()),
+              );
             },
           ),
           ListTile(

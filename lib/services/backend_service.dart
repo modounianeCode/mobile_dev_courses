@@ -4,15 +4,12 @@ import 'package:http/http.dart' as http;
 import 'package:dev_mobile_courses/models/country.dart';
 
 class BackendService {
-  static const String apiUrl =
-      "https://countriesnow.space/api/v0.1/countries/info?returns=population,area,flag,iso2,iso3,phone_code,capital";
+  static const String apiUrl = 'https://countriesnow.space/api/v0.1/countries/info''?returns=population,area,flag,iso2,iso3,phone_code,capital';
 
   static Future<dynamic> getCountries() async {
     try {
       print("Récupération des données des pays");
-      final response = await http
-          .get(Uri.parse(apiUrl), headers: {'Accept': 'application/json'})
-          .timeout(const Duration(seconds: 30));
+      final response = await http.get(Uri.parse(apiUrl), headers: {'Accept': 'application/json'}).timeout(const Duration(seconds: 30));
 
       print('HTTP: ${response.statusCode}');
 
