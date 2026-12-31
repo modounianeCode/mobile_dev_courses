@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dev_mobile_courses/screens/login_screen.dart';
@@ -195,6 +196,7 @@ class _profilState extends State<ProfilScreen> {
   }
 
   _showDialog(BuildContext context) {
+    var user = jsonDecode(preferences!.getString('currentUser') ?? '{}');
     return showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -228,14 +230,15 @@ class _profilState extends State<ProfilScreen> {
                         SizedBox(height: 5),
                         RichText(
                           text: TextSpan(
-                            text: "Développeur:",
+                            text: "${user['prenom']} ${user['nom']}:",
                             style: TextStyle(
                               fontFamily: "Montserrat-Bold",
+                              color: Colors.black,
                               fontSize: 12,
                             ),
                             children: [
                               TextSpan(
-                                text: "Modou Niane",
+                                text: "${user['sexe']}",
                                 style: TextStyle(
                                   fontFamily: "Montserrat-Bold",
                                   fontSize: 12,
@@ -277,11 +280,11 @@ class _profilState extends State<ProfilScreen> {
                                   ),
                                 ),
                                 Text(
-                                  "Dakar",
-                                  style: TextStyle(
+                                  "${user['adresse'] ?? ''}",
+                                  style: const TextStyle(
                                     fontSize: 13,
-                                    fontFamily: "Montserrat",
-                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black,
+                                    fontFamily: "Montserrat-Bold",
                                   ),
                                 ),
                               ],
@@ -301,7 +304,7 @@ class _profilState extends State<ProfilScreen> {
                                   ),
                                 ),
                                 Text(
-                                  "704201535",
+                                  "${user['telephone'] ?? ''}",
                                   style: const TextStyle(
                                     fontSize: 13,
                                     color: Colors.black,
@@ -325,12 +328,11 @@ class _profilState extends State<ProfilScreen> {
                                   ),
                                 ),
                                 Text(
-                                  "modou@gmail.com",
+                                  "${user['email'] ?? ''}",
                                   style: const TextStyle(
                                     fontSize: 13,
                                     color: Colors.black,
-                                    fontFamily: "Montserrat",
-                                    fontWeight: FontWeight.bold,
+                                    fontFamily: "Montserrat-Bold",
                                   ),
                                 ),
                               ],

@@ -1,9 +1,13 @@
+import 'package:dev_mobile_courses/firebase_options.dart';
 import 'package:dev_mobile_courses/screens/login_screen.dart';
 import 'package:dev_mobile_courses/widgets/menuDrawer.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:dev_mobile_courses/widgets/bottomNav.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(MyApp());
 }
 

@@ -1,0 +1,23 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "mobilecourse-22e05",
+          "appId": "1:822254263652:android:639d735b9642e17c2d6e71",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "mobilecourse-22e05",
+          "configurations": {
+            "android": "1:822254263652:android:639d735b9642e17c2d6e71",
+            "ios": "1:822254263652:ios:a0c41f694acc6da72d6e71",
+            "web": "1:822254263652:web:1eec438e5e53bb202d6e71"
+          }
+        }
+      }
+    }
+  }
+}
