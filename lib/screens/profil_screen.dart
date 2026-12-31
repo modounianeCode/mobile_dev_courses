@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dev_mobile_courses/screens/login_screen.dart';
 import 'package:dev_mobile_courses/widgets/menuDrawer.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -13,7 +15,7 @@ class ProfilScreen extends StatefulWidget {
 }
 
 class _profilState extends State<ProfilScreen> {
-  File? _image;
+  Uint8List? _imageBytes;
   final picker = ImagePicker();
 
   SharedPreferences? preferences;
@@ -30,13 +32,34 @@ class _profilState extends State<ProfilScreen> {
     });
   }
 
-  placeImage() async {
-    String imageDecode = preferences!.getString('profilImage') ?? '[]';
-    if (imageDecode != '[]') {
-      if (await File(imageDecode).exists()) {
+  Future<void> placeImage() async {
+    final prefs = preferences ?? await SharedPreferences.getInstance();
+    preferences = prefs;
+    final imageData = prefs.getString('profilImageData');
+    if (imageData != null && imageData.isNotEmpty) {
+      try {
+        final bytes = base64Decode(imageData);
+        if (!mounted) return;
         setState(() {
-          _image = File(imageDecode);
+          _imageBytes = bytes;
         });
+        return;
+      } catch (e) {
+        print('Image de profil invalide: $e');
+      }
+    }
+
+    if (!kIsWeb) {
+      final imagePath = prefs.getString('profilImage');
+      if (imagePath != null && imagePath.isNotEmpty) {
+        final file = File(imagePath);
+        if (await file.exists()) {
+          final bytes = await file.readAsBytes();
+          if (!mounted) return;
+          setState(() {
+            _imageBytes = bytes;
+          });
+        }
       }
     }
   }
@@ -72,18 +95,26 @@ class _profilState extends State<ProfilScreen> {
                     onTap: () {},
                     child: Container(
                       child: ClipOval(
-                        child: _image == null
+                        child: _imageBytes == null
                             ? Image.asset(
                                 'assets/images/modou.jpg',
                                 width: 200,
                                 height: 200,
                                 fit: BoxFit.cover,
                               )
-                            : Image.file(
-                                _image!,
+                            : Image.memory(
+                                _imageBytes!,
                                 width: 200,
                                 height: 200,
                                 fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Image.asset(
+                                    'assets/images/modou.jpg',
+                                    width: 200,
+                                    height: 200,
+                                    fit: BoxFit.cover,
+                                  );
+                                },
                               ),
                       ),
                     ),
@@ -375,36 +406,58 @@ class _profilState extends State<ProfilScreen> {
   }
 
   Future selectOrTakePhoto(ImageSource imageSource) async {
-    final pickedFile = await picker.pickImage(source: imageSource);
-    setState(() {
-      if (pickedFile != null) {
-        _image = File(pickedFile.path);
-        preferences!.setString('profilImage', pickedFile.path);
-      } else {
+    try {
+      final pickedFile = await picker.pickImage(
+        source: imageSource,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 85,
+      );
+      if (!mounted) return;
+      if (pickedFile == null) {
         print("No photo was selected or taken");
+        return;
       }
-    });
+
+      final bytes = await pickedFile.readAsBytes();
+      final prefs = preferences ?? await SharedPreferences.getInstance();
+      preferences = prefs;
+      await prefs.setString('profilImageData', base64Encode(bytes));
+      if (!mounted) return;
+      setState(() {
+        _imageBytes = bytes;
+      });
+    } catch (e) {
+      print("Erreur lors de la sélection de la photo: $e");
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.red,
+          content: Text("Impossible de charger l'image : $e"),
+        ),
+      );
+    }
   }
 
   Future _showSelectionDialog() async {
     await showDialog(
       context: context,
-      builder: (context) {
+      builder: (dialogContext) {
         return SimpleDialog(
           title: Text("Séléctionner votre photo"),
           children: [
             SimpleDialogOption(
               child: Text("Galerie"),
               onPressed: () async {
-                await selectOrTakePhoto(.gallery);
-                Navigator.of(context).pop();
+                Navigator.of(dialogContext).pop();
+                await selectOrTakePhoto(ImageSource.gallery);
               },
             ),
             SimpleDialogOption(
               child: Text("Appareil photo"),
               onPressed: () async {
+                Navigator.of(dialogContext).pop();
                 await selectOrTakePhoto(ImageSource.camera);
-                Navigator.of(context).pop();
               },
             ),
           ],

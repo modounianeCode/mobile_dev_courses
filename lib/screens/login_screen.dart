@@ -341,7 +341,7 @@ class LoginState extends State<LoginScreen> {
           context: context,
           builder: (BuildContext context) {
             return AlertDialog(
-              content: Text('Email ou mot de passe incorect'),
+              content: Text('Erreur Firebase :\n$e'),
               actions: <Widget>[
                 TextButton(
                   onPressed: () {

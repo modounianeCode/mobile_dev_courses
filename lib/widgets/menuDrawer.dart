@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dev_mobile_courses/main.dart';
 import 'package:dev_mobile_courses/screens/communaute_screen.dart';
 import 'package:dev_mobile_courses/screens/profil_screen.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -16,7 +18,7 @@ class MenuDrawer extends StatefulWidget {
 class MenuDrawerState extends State<MenuDrawer> {
   SharedPreferences? preferences;
   var user;
-  var _image;
+  Uint8List? _imageBytes;
   String item = '';
 
   @override
@@ -32,24 +34,34 @@ class MenuDrawerState extends State<MenuDrawer> {
   }
 
   recupeDataInPreferences() async {
-    String imageDecode = '';
-
-    imageDecode = preferences!.getString('profilImage') == null
-        ? ''
-        : preferences!.getString('profilImage')!;
-
-    if (imageDecode != '') {
-      if (await File(imageDecode).exists()) {
+    final imageData = preferences!.getString('profilImageData') ?? '';
+    if (imageData.isNotEmpty) {
+      try {
+        final bytes = base64Decode(imageData);
+        if (!mounted) return;
         setState(() {
-          _image = File(imageDecode);
+          _imageBytes = bytes;
         });
+      } catch (e) {
+        print('Image de profil invalide: $e');
+      }
+    } else if (!kIsWeb) {
+      final imagePath = preferences!.getString('profilImage') ?? '';
+      if (imagePath.isNotEmpty) {
+        final file = File(imagePath);
+        if (await file.exists()) {
+          final bytes = await file.readAsBytes();
+          if (!mounted) return;
+          setState(() {
+            _imageBytes = bytes;
+          });
+        }
       }
     }
 
-    String userDecode = preferences!.getString('currentUser') == null
-        ? ''
-        : preferences!.getString('currentUser')!;
-    if (userDecode != '') {
+    final userDecode = preferences!.getString('currentUser') ?? '';
+    if (userDecode.isNotEmpty) {
+      if (!mounted) return;
       setState(() {
         user = jsonDecode(userDecode);
       });
@@ -66,46 +78,52 @@ class MenuDrawerState extends State<MenuDrawer> {
     return Drawer(
       child: ListView(
         children: [
-          DrawerHeader(
-            child: Column(
-              children: [
-                Center(
-                  child: _image == null
-                      ? CircleAvatar(
-                          backgroundImage: AssetImage(
-                            "assets/images/modou.jpg",
-                          ),
-                          backgroundColor: Colors.blue.shade700,
-                          radius: 50,
-                        )
-                      : CircleAvatar(
-                          backgroundImage: FileImage(_image),
-                          radius: 50,
-                        ),
+          SafeArea(
+            bottom: false,
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 20,
+              ),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Colors.white, Colors.red],
                 ),
-                Center(
-                  child: user == null
-                      ? Container()
-                      : Text(
-                          '${user['prenom']} ${user['nom']}',
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                ),
-                Center(
-                  child: user == null
-                      ? Container()
-                      : Text(
-                          '${user['email']}',
-                          style: TextStyle(fontSize: 15, color: Colors.black),
-                        ),
-                ),
-              ],
-            ),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [Colors.white, Colors.red]),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircleAvatar(
+                    backgroundImage: _imageBytes == null
+                        ? AssetImage("assets/images/modou.jpg")
+                        : MemoryImage(_imageBytes!),
+                    backgroundColor: Colors.blue.shade700,
+                    radius: 45,
+                  ),
+                  if (user != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      '${user['prenom']} ${user['nom']}',
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${user['email']}',
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 15, color: Colors.black),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
           ListTile(

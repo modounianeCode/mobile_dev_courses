@@ -101,7 +101,9 @@ class CountryDetailScreen extends StatelessWidget {
                                 ),
                                 Flexible(
                                   child: Text(
-                                    "${country.population}",
+                                    country.population > 0
+                                        ? country.population.toStringAsFixed(0)
+                                        : 'N/A',
                                     maxLines: 1,
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
@@ -131,7 +133,9 @@ class CountryDetailScreen extends StatelessWidget {
                                 ),
                                 Flexible(
                                   child: Text(
-                                    "${country.area}",
+                                    country.area > 0
+                                        ? '${country.area.toStringAsFixed(0)} km²'
+                                        : 'N/A',
                                     maxLines: 2,
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(

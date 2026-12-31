@@ -23,20 +23,19 @@ class CountriesScreenState extends State<CountriesScreen> {
   }
 
   getCountries() async {
-    BackendService.getCountries().then((value) {
-      if (value == -1) {
-        Navigator.pop(context);
-        showMessageDialog(
-          context,
-          'Erreur au niveau de l\'api',
-          'Votre api a un problème',
-        );
-      } else {
-        setState(() {
-          countries = value;
-        });
-      }
-    });
+    final value = await BackendService.getCountries();
+    if (!mounted) return;
+    if (value == -1) {
+      showMessageDialog(
+        context,
+        'Erreur au niveau de l\'api',
+        'Votre api a un problème',
+      );
+    } else {
+      setState(() {
+        countries = value;
+      });
+    }
   }
 
   @override
@@ -105,17 +104,28 @@ class CountriesScreenState extends State<CountriesScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text("Capitale: ${countries[index].capital}"),
-                  Text("Population: ${countries[index].population}"),
+                  Text(
+                    "Population: ${countries[index].population > 0 ? countries[index].population.toStringAsFixed(0) : 'N/A'}",
+                  ),
                 ],
               ),
               leading: ClipOval(
                 child: Container(
                   width: 50,
                   height: 50,
-                  child: SvgPicture.network(
-                    countries[index].flagUrl,
-                    fit: BoxFit.cover,
-                  ),
+                  child: countries[index].flagUrl.isNotEmpty
+                      ? SvgPicture.network(
+                          countries[index].flagUrl,
+                          fit: BoxFit.cover,
+                          placeholderBuilder: (_) => const Center(
+                            child: SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ),
+                        )
+                      : const Icon(Icons.flag, size: 35),
                 ),
               ),
               onTap: () {
